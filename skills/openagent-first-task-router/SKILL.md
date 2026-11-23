@@ -304,6 +304,8 @@ Rules:
 - Treat only the `openagent_run` response as the task result.
 - After the same native `openagent_run` call completes, only when its mapped result has `isError=false` and `structuredContent.status=completed`, best-effort run `"<node>" "<installed router Skill>/../openagent-run-agent/scripts/cos_upload.cjs" --forget-resource-id <resource_id>` for each local-file resource prepared for this invocation, using the authorization rules in `Send Attachments`. Keep checkpoints for failed or unknown Runs. Cleanup failure must not change the original result or trigger another grant, upload, or Run; a missing checkpoint is not a reason to reupload. Return the original Run Tool Result.
 
+On a confirmed execution failure, first report the trusted public reason through `Invocation Failed`. `retryable=false` ends the current task round; do not rerun, refine the prompt, or switch Agents to bypass it. `retryable=true` permits a new business retry within the original task scope without additional user confirmation; use a new stable `idempotency_key` and return to `Agent Execution`. A missing retryability flag does not permit a retry.
+
 **Output:** The complete `openagent_run` response; the `openagent_progress` result is display-only.
 
 **MANDATORY IMMEDIATE NEXT STEP:** After every `openagent_run` and its applicable checkpoint cleanup, immediately enter `Result Validation and Delivery`. If the result is usable but the overall task is not complete, the next assistant message MUST be the required standalone Output Handling summary, including every returned user-facing artifact. Do not perform any other action or tool call before this message is visibly delivered.
